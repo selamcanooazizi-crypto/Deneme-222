@@ -1,0 +1,42 @@
+
+name: Build AutoTrap JAR
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'AutoTrapFlat.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
+
+      - name: Extract ZIP
+        run: |
+          mkdir project
+          unzip AutoTrapFlat.zip -d project
+
+      - name: Build JAR
+        run: gradle -p project build --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoTrap-JAR
+          path: project/build/libs/*.jar
